@@ -1,5 +1,16 @@
 const PREFIX = 'mini-game-record:';
 
+/** 저장된 초 단위 기록을 홈·카드 등에 표시할 때 ('초' 접미사 없음, 60초 이상은 m:ss) */
+export function formatRecordSeconds(totalSec: number): string {
+  const sec = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m === 0) {
+    return String(s);
+  }
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
 export function readRecord(slug: string): string | null {
   try {
     return localStorage.getItem(`${PREFIX}${slug}`);

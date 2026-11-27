@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
+import GameMetaBlock from '@/components/GameMetaBlock';
 import {
   CATEGORY_LABEL,
   CATEGORY_ORDER,
+  DEVELOPMENT_BADGE_LABEL,
   getRecordDisplay,
   listGamesByCategory,
 } from '@/games/registry';
@@ -28,15 +30,38 @@ function HomePage() {
                 return (
                   <li key={game.slug}>
                     <Link to={`/game/${game.slug}`} className="game-card">
-                      <h3 className="game-card__title">
-                        {game.title}
-                        {recent.has(game.slug) ? ' · 최근' : ''}
-                      </h3>
+                      <div className="game-card__head">
+                        <h3 className="game-card__title">{game.title}</h3>
+                        <div className="game-card__badges">
+                          {game.inDevelopment && (
+                            <span className="game-card__badge game-card__badge--dev">
+                              {DEVELOPMENT_BADGE_LABEL}
+                            </span>
+                          )}
+                          {recent.has(game.slug) && (
+                            <span className="game-card__badge game-card__badge--recent">
+                              최근
+                            </span>
+                          )}
+                        </div>
+                      </div>
                       <p className="game-card__desc">{game.description}</p>
-                      <p className="game-card__meta">{game.estimate}</p>
-                      {record && (
-                        <p className="game-card__record">{record}</p>
-                      )}
+                      <div className="game-card__footer">
+                        <GameMetaBlock
+                          game={game}
+                          surface="card"
+                          className="game-meta game-meta--card"
+                        />
+                        <p
+                          className={
+                            record
+                              ? 'game-card__record'
+                              : 'game-card__record game-card__record--empty'
+                          }
+                        >
+                          {record ?? '최고 기록 없음'}
+                        </p>
+                      </div>
                     </Link>
                   </li>
                 );

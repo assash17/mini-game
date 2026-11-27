@@ -1,5 +1,5 @@
 import { lazy, type ComponentType } from 'react';
-import { readRecord } from '@/lib/gameRecords';
+import { formatRecordSeconds, readRecord } from '@/lib/gameRecords';
 
 export type GameCategory =
   | 'arcade'
@@ -31,9 +31,19 @@ export type GameMeta = {
   category: GameCategory;
   description: string;
   estimate: string;
+  /** 보드·모드 규격 (하단 메타) */
+  spec?: string;
+  /** 제한 시간·회차·승점 등 (하단 메타) */
+  limit?: string;
+  /** 미완성이어도 플레이 가능 — 홈·게임 화면에 개발 중 표시 */
+  inDevelopment?: boolean;
   recordHint?: (value: string | null) => string | null;
   component: ComponentType;
 };
+
+export const DEVELOPMENT_BADGE_LABEL = '개발 중';
+export const DEVELOPMENT_NOTICE =
+  '개발 중입니다. 기능은 동작하지만 내용·규칙이 바뀔 수 있습니다.';
 
 const load = (factory: () => Promise<{ default: ComponentType }>) =>
   lazy(factory);
@@ -76,7 +86,7 @@ export const gameRegistry: GameMeta[] = [
     category: 'arcade',
     description: '방향키로 비행기를 조종해 사방의 총알을 피하세요.',
     estimate: '약 1~5분',
-    recordHint: (v) => (v ? `최장 생존 ${v}초` : null),
+    recordHint: (v) => (v ? `최장 생존 ${formatRecordSeconds(Number(v))}` : null),
     component: load(() => import('./bullet-dodge/BulletDodgeGame')),
   },
   {
@@ -114,7 +124,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'pong',
     title: '팽',
     category: 'arcade',
-    description: 'CPU와 5점 선승 팽 대결.',
+    description: 'CPU와 팽 대결을 펼치세요.',
+    limit: '5점 선승',
     estimate: '약 2~4분',
     recordHint: (v) => (v ? `최고 ${v}점` : null),
     component: load(() => import('./pong/PongGame')),
@@ -126,7 +137,7 @@ export const gameRegistry: GameMeta[] = [
     category: 'puzzle',
     description: '프리셋 난이도, 첫 클릭은 항상 안전합니다.',
     estimate: '약 3~15분',
-    recordHint: (v) => (v ? `초급 최단 ${v}초` : null),
+    recordHint: (v) => (v ? `초급 최단 ${formatRecordSeconds(Number(v))}` : null),
     component: load(() => import('./mine-sweeper/MineSweeperGame')),
   },
   {
@@ -134,9 +145,10 @@ export const gameRegistry: GameMeta[] = [
     slug: 'card-match',
     title: '카드 짝 맞추기',
     category: 'puzzle',
-    description: '같은 그림 카드를 맞추세요. 쉬움 보드에 최단 시간에 도전.',
+    description: '같은 그림 카드를 짝지으세요.',
+    spec: '쉬움 보드',
     estimate: '약 2~5분',
-    recordHint: (v) => (v ? `쉬움 최단 ${v}초` : null),
+    recordHint: (v) => (v ? `쉬움 최단 ${formatRecordSeconds(Number(v))}` : null),
     component: load(() => import('./card-match/CardMatchGame')),
   },
   {
@@ -162,9 +174,10 @@ export const gameRegistry: GameMeta[] = [
   {
     id: 'sum-ten',
     slug: 'sum-ten',
-    title: '사과게임 (합10)',
+    title: '사과게임',
     category: 'puzzle',
     description: '숫자를 골라 합이 10이 되면 제거하세요.',
+    spec: '합 10',
     estimate: '약 2~5분',
     recordHint: (v) => (v ? `최고 ${v}점` : null),
     component: load(() => import('./sum-ten/SumTenGame')),
@@ -172,11 +185,12 @@ export const gameRegistry: GameMeta[] = [
   {
     id: 'sudoku-mini',
     slug: 'sudoku-mini',
-    title: '미니 스도쿠 (6×6)',
+    title: '미니 스도쿠',
     category: 'puzzle',
-    description: '6×6 보드로 숫자를 채우세요.',
+    description: '빈 칸에 숫자를 채워 규칙을 맞추세요.',
+    spec: '6×6',
     estimate: '약 3~8분',
-    recordHint: (v) => (v ? `쉬움 최단 ${v}초` : null),
+    recordHint: (v) => (v ? `쉬움 최단 ${formatRecordSeconds(Number(v))}` : null),
     component: load(() => import('./sudoku-mini/SudokuMiniGame')),
   },
   {
@@ -196,7 +210,7 @@ export const gameRegistry: GameMeta[] = [
     category: 'puzzle',
     description: '타일을 밀어 1~15를 순서대로 맞추세요.',
     estimate: '약 2~8분',
-    recordHint: (v) => (v ? `최단 ${v}초` : null),
+    recordHint: (v) => (v ? `최단 ${formatRecordSeconds(Number(v))}` : null),
     component: load(() => import('./slide-15/Slide15Game')),
   },
   {
@@ -204,7 +218,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'tic-tac-toe',
     title: '틱택토',
     category: 'board',
-    description: 'CPU와 3×3 승부, 난이도를 선택하세요.',
+    description: 'CPU와 승부하고, 난이도를 선택하세요.',
+    spec: '3×3',
     estimate: '약 2~5분',
     recordHint: (v) => (v ? `승리 ${v}판` : null),
     component: load(() => import('./tic-tac-toe/TicTacToeGame')),
@@ -212,9 +227,10 @@ export const gameRegistry: GameMeta[] = [
   {
     id: 'gomoku',
     slug: 'gomoku',
-    title: '오목 (9×9)',
+    title: '오목',
     category: 'board',
-    description: '흑으로 5목 먼저 완성하면 승리합니다.',
+    description: '흑으로 5목을 먼저 완성하면 승리합니다.',
+    spec: '9×9',
     estimate: '약 3~8분',
     recordHint: (v) => (v ? `승리 ${v}회` : null),
     component: load(() => import('./gomoku/GomokuGame')),
@@ -224,7 +240,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'connect-four',
     title: '커넥트 포',
     category: 'board',
-    description: '7×6에서 4개를 연속으로 놓으세요.',
+    description: '말을 놓아 가로·세로·대각으로 네 개를 이으세요.',
+    spec: '7×6',
     estimate: '약 2~5분',
     recordHint: (v) => (v ? `승리 ${v}회` : null),
     component: load(() => import('./connect-four/ConnectFourGame')),
@@ -232,9 +249,10 @@ export const gameRegistry: GameMeta[] = [
   {
     id: 'reversi',
     slug: 'reversi',
-    title: '오델로 (6×6)',
+    title: '오델로',
     category: 'board',
-    description: '흑으로 CPU와 오델로 대결.',
+    description: '흑으로 CPU와 오델로 대결을 펼치세요.',
+    spec: '6×6',
     estimate: '약 3~8분',
     recordHint: (v) => (v ? `승리 ${v}회` : null),
     component: load(() => import('./reversi/ReversiGame')),
@@ -244,7 +262,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'battleship',
     title: '해적왕',
     category: 'board',
-    description: '5×5 해상전, 적 함선을 모두 격침하세요.',
+    description: '적 함선을 모두 격침하세요.',
+    spec: '5×5',
     estimate: '약 2~5분',
     recordHint: (v) => (v ? `승리 최소 ${v}턴` : null),
     component: load(() => import('./battleship/BattleshipGame')),
@@ -254,7 +273,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'response-check',
     title: '반응속도 체크',
     category: 'reflex',
-    description: '5회 측정, 최고 반응 시간에 도전하세요.',
+    description: '신호가 뜨면 최대한 빠르게 반응하세요.',
+    limit: '5회 측정',
     estimate: '약 1분',
     recordHint: (v) => (v ? `최고 ${v}ms` : null),
     component: load(() => import('./response-check/ResponseCheckGame')),
@@ -264,7 +284,8 @@ export const gameRegistry: GameMeta[] = [
     slug: 'rock-paper-scissors',
     title: '가위바위보',
     category: 'reflex',
-    description: '3판 2선승, 타이밍에 맞춰 컴퓨터를 이기세요.',
+    description: '타이밍에 맞춰 컴퓨터를 이기세요.',
+    limit: '3판 2선승',
     estimate: '약 2분',
     recordHint: (v) => (v ? `최고 연승 ${v}` : null),
     component: load(() => import('./rock-paper-scissors/RockPaperScissorsGame')),
@@ -284,9 +305,10 @@ export const gameRegistry: GameMeta[] = [
     slug: 'whack-a-mole',
     title: '두더지 잡기',
     category: 'reflex',
-    description: '30초 동안 두더지를 잡으세요.',
+    description: '나타나는 두더지를 빠르게 잡으세요.',
+    limit: '30초',
     estimate: '약 1분',
-    recordHint: (v) => (v ? `30초 최다 ${v}마리` : null),
+    recordHint: (v) => (v ? `최다 ${v}마리` : null),
     component: load(() => import('./whack-a-mole/WhackAMoleGame')),
   },
   {
@@ -294,9 +316,10 @@ export const gameRegistry: GameMeta[] = [
     slug: 'stroop',
     title: '색 이름 맞추기',
     category: 'reflex',
-    description: '글자 뜻과 칠한 색이 같은지 30초 안에 판별하세요.',
+    description: '글자 뜻과 칠한 색이 같은지 판별하세요.',
+    limit: '30초',
     estimate: '약 1분',
-    recordHint: (v) => (v ? `30초 정답 ${v}개` : null),
+    recordHint: (v) => (v ? `최다 정답 ${v}개` : null),
     component: load(() => import('./stroop/StroopGame')),
   },
   {
@@ -306,6 +329,7 @@ export const gameRegistry: GameMeta[] = [
     category: 'casual',
     description: '사전 단어로 끝말잇기, 연속 성공에 도전하세요.',
     estimate: '약 2~5분',
+    inDevelopment: true,
     recordHint: (v) => (v ? `최고 연속 ${v}번` : null),
     component: load(() => import('./word-connect/WordConnectGame')),
   },
@@ -322,11 +346,23 @@ export const gameRegistry: GameMeta[] = [
   {
     id: 'typing-30',
     slug: 'typing-30',
-    title: '30초 타자',
+    title: '타자',
     category: 'casual',
-    description: '30초 동안 정확히 입력해 CPM을 올리세요.',
+    description: '제시된 문장을 빠르고 정확하게 입력하세요. 한글은 두벌식 자소, 영어는 문자 기준입니다.',
+    limit: '30초',
     estimate: '약 1분',
-    recordHint: (v) => (v ? `최고 ${v} CPM` : null),
+    recordHint: () => {
+      const ko = readRecord('typing-30-ko');
+      const en = readRecord('typing-30-en');
+      const parts: string[] = [];
+      if (ko) {
+        parts.push(`한글 ${ko}타`);
+      }
+      if (en) {
+        parts.push(`영어 ${en}타`);
+      }
+      return parts.length ? parts.join(' · ') : null;
+    },
     component: load(() => import('./typing-30/Typing30Game')),
   },
   {
@@ -334,9 +370,10 @@ export const gameRegistry: GameMeta[] = [
     slug: 'hangul-quiz',
     title: '초성 퀴즈',
     category: 'casual',
-    description: '초성과 힌트로 단어를 맞추세요.',
-    estimate: '약 2~5분',
-    recordHint: (v) => (v ? `최고 연속 ${v}` : null),
+    description: '초성과 힌트로 단어를 맞추세요. Space로 힌트를 열 수 있습니다.',
+    limit: '30초',
+    estimate: '약 1분',
+    recordHint: (v) => (v ? `최다 ${v}개` : null),
     component: load(() => import('./hangul-quiz/HangulQuizGame')),
   },
 ];
@@ -351,6 +388,27 @@ export function listGamesByCategory(): Record<GameCategory, GameMeta[]> {
 
 export function getGameBySlug(slug: string): GameMeta | undefined {
   return gameRegistry.find((g) => g.slug === slug);
+}
+
+export type GameMetaSurface = 'card' | 'play';
+
+/** 홈 카드: 예상 소요만 (기록은 카드 하단 별도) */
+export function listGameMetaRows(
+  game: GameMeta,
+  surface: GameMetaSurface = 'play'
+): { label: string; value: string }[] {
+  if (surface === 'card') {
+    return [{ label: '예상 소요', value: game.estimate }];
+  }
+  const rows: { label: string; value: string }[] = [];
+  if (game.spec) {
+    rows.push({ label: '규격', value: game.spec });
+  }
+  if (game.limit) {
+    rows.push({ label: '제한', value: game.limit });
+  }
+  rows.push({ label: '예상 소요', value: game.estimate });
+  return rows;
 }
 
 export function getRecordDisplay(slug: string): string | null {

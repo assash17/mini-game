@@ -70,6 +70,57 @@
   opacity: 0.85;
 }
 
+.lotto-pick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 360px;
+  justify-content: center;
+}
+
+.lotto-results {
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.lotto-results__label {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin-bottom: 0.35rem;
+}
+
+.lotto-results__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.lotto-results__row--main {
+  display: grid;
+  grid-template-columns: repeat(6, 2.25rem);
+  gap: 0.35rem;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.lotto-ball--draw {
+  flex-shrink: 0;
+}
+
+.lotto-ball--pending {
+  background: var(--color-border);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
 .mine-custom-form {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -165,16 +216,17 @@
   color: #fecaca;
 }
 
-.game-card__meta {
-  margin: 0.35rem 0 0;
-  font-size: 0.75rem;
-  color: var(--color-muted);
-}
-
 .game-card__record {
-  margin: 0.25rem 0 0;
+  margin: 0;
+  padding-top: 0.35rem;
+  min-height: 1.35rem;
   font-size: 0.75rem;
   color: var(--color-success);
+}
+
+.game-card__record--empty {
+  color: var(--color-muted);
+  opacity: 0.65;
 }
 
 .card-grid {
@@ -564,6 +616,18 @@
   color: var(--color-text);
 }
 
+.typing-lang-pick {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.typing-lang-pick__btn--active {
+  border-color: var(--color-accent);
+  background: rgba(61, 139, 253, 0.15);
+}
+
 .hangul-chosung {
   font-size: 2rem;
   letter-spacing: 0.35em;
@@ -575,6 +639,46 @@
   text-align: center;
   opacity: 0.75;
   margin-bottom: 0.5rem;
+}
+
+.hangul-hint--idle {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.hangul-hint-block {
+  width: min(100%, 22rem);
+  margin: 0.25rem auto 0.75rem;
+  text-align: left;
+}
+
+.hangul-hint-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hangul-hint-list__item {
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hangul-hint-list__item:last-child {
+  border-bottom: none;
+}
+
+.hangul-hint-list__stage {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-right: 0.35rem;
+}
+
+.hangul-hint-btn {
+  margin-bottom: 0.75rem;
 }
 
 .game-canvas {

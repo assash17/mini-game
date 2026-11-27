@@ -1,1 +1,0 @@
-import{r as o}from"./index-DT-BJxWo.js";function i(t,n){o.useEffect(()=>{if(!t)return;const r=e=>{e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||n(e.code)};return window.addEventListener("keydown",r),()=>window.removeEventListener("keydown",r)},[t,n])}export{i as u};

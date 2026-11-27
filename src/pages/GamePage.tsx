@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
+import GameDevelopmentNotice from '@/components/GameDevelopmentNotice';
+import GameInfoHeader from '@/components/GameInfoHeader';
 import { getGameBySlug } from '@/games/registry';
 import { touchRecentPlay } from '@/lib/recentPlay';
 
@@ -19,7 +21,9 @@ function GamePage() {
 
   const GameComponent = game.component;
   return (
-    <div aria-live="polite">
+    <div className="game-page" aria-live="polite">
+      {game.inDevelopment && <GameDevelopmentNotice title={game.title} />}
+      <GameInfoHeader game={game} />
       <GameComponent />
     </div>
   );
