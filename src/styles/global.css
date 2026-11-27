@@ -1,0 +1,172 @@
+:root {
+  --color-bg: #0f1419;
+  --color-surface: #1a2332;
+  --color-border: #2d3a4f;
+  --color-text: #e7ecf3;
+  --color-muted: #8b9cb3;
+  --color-accent: #3d8bfd;
+  --color-accent-hover: #5a9fff;
+  --color-success: #3dd68c;
+  --color-danger: #f56565;
+  --radius: 12px;
+  --space: 1rem;
+  font-family:
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[type='text'],
+input[type='number'] {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space) calc(var(--space) * 1.5);
+}
+
+.app-shell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space);
+  margin-bottom: calc(var(--space) * 1.5);
+}
+
+.app-shell__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.app-shell__back {
+  font-size: 0.9rem;
+}
+
+.home {
+  text-align: center;
+}
+
+.home__lead {
+  color: var(--color-muted);
+  margin: 0 0 calc(var(--space) * 2);
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.game-card {
+  display: block;
+  padding: calc(var(--space) * 1.25);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: left;
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.game-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  color: inherit;
+}
+
+.game-card__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.game-card__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.game-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space);
+}
+
+.game-panel__message {
+  font-size: 1.1rem;
+}
+
+.game-panel__message--success {
+  color: var(--color-success);
+}
+
+.game-panel__message--fail {
+  color: var(--color-danger);
+}
+
+.loading-fallback {
+  text-align: center;
+  padding: calc(var(--space) * 3);
+  color: var(--color-muted);
+}
