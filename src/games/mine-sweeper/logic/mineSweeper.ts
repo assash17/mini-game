@@ -31,24 +31,97 @@ export function parseBoardConfig(
   return { row: r, col: c, mine: m };
 }
 
-export function makeGameBoard(row: number, col: number, mine: number): CellCode[][] {
-  const candidate = Array.from({ length: row * col }, (_, i) => i);
-  const mineIndices: number[] = [];
-  while (candidate.length > row * col - mine) {
-    const chosen = candidate.splice(Math.floor(Math.random() * candidate.length), 1)[0];
-    mineIndices.push(chosen);
-  }
+export function createEmptyBoard(row: number, col: number): CellCode[][] {
+  return Array.from({ length: row }, () => Array(col).fill(CODE.NORMAL));
+}
 
-  const data: CellCode[][] = [];
-  for (let i = 0; i < row; i++) {
-    data.push(Array(col).fill(CODE.NORMAL));
+export function plantMines(
+  board: CellCode[][],
+  mine: number,
+  safeRow: number,
+  safeCol: number
+): CellCode[][] {
+  const row = board.length;
+  const col = board[0].length;
+  const safe = new Set<string>([`${safeRow}/${safeCol}`]);
+  for (const [nr, nc] of neighbors(safeRow, safeCol, row, col)) {
+    safe.add(`${nr}/${nc}`);
   }
-  for (const idx of mineIndices) {
+  const candidate: number[] = [];
+  for (let i = 0; i < row * col; i++) {
+    const r = Math.floor(i / col);
+    const c = i % col;
+    if (!safe.has(`${r}/${c}`)) {
+      candidate.push(i);
+    }
+  }
+  const data = board.map((r) => [...r]);
+  const indices: number[] = [];
+  const pool = [...candidate];
+  while (indices.length < mine && pool.length > 0) {
+    const pick = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    indices.push(pick);
+  }
+  for (const idx of indices) {
     const v = Math.floor(idx / col);
     const h = idx % col;
     data[v][h] = CODE.MINE;
   }
   return data;
+}
+
+function neighbors(
+  row: number,
+  col: number,
+  rows: number,
+  cols: number
+): [number, number][] {
+  const out: [number, number][] = [];
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) {
+        continue;
+      }
+      const r = row + dr;
+      const c = col + dc;
+      if (r >= 0 && r < rows && c >= 0 && c < cols) {
+        out.push([r, c]);
+      }
+    }
+  }
+  return out;
+}
+
+export function revealAllMines(tableData: CellCode[][]): CellCode[][] {
+  return tableData.map((row) =>
+    row.map((cell) => {
+      if (cell === CODE.MINE || cell === CODE.FLAG_MINE) {
+        return CODE.MINE;
+      }
+      if (cell === CODE.FLAG) {
+        return CODE.NORMAL;
+      }
+      return cell;
+    })
+  );
+}
+
+export const MINE_PRESETS = [
+  { id: 'easy', label: '초급 5×5', row: 5, col: 5, mine: 5 },
+  { id: 'medium', label: '중급 10×10', row: 10, col: 10, mine: 15 },
+  { id: 'hard', label: '고급 15×15', row: 15, col: 15, mine: 35 },
+] as const;
+
+export function countFlags(tableData: CellCode[][]): number {
+  let n = 0;
+  for (const row of tableData) {
+    for (const cell of row) {
+      if (cell === CODE.FLAG || cell === CODE.FLAG_MINE) {
+        n += 1;
+      }
+    }
+  }
+  return n;
 }
 
 function countAdjacentMines(tableData: CellCode[][], row: number, col: number): number {
@@ -79,8 +152,16 @@ export function openCellOnBoard(
   tableData: CellCode[][],
   row: number,
   col: number
-): { board: CellCode[][]; openedCells: number } {
+): { board: CellCode[][]; openedCells: number; hitMine: boolean } {
   const board = copyBoard(tableData);
+  const target = board[row][col];
+  if (target === CODE.MINE || target === CODE.FLAG_MINE) {
+    board[row][col] = CODE.CLICKED_MINE;
+    return { board, openedCells: 0, hitMine: true };
+  }
+  if (target === CODE.FLAG) {
+    return { board, openedCells: 0, hitMine: false };
+  }
   const checked = new Set<string>();
 
   const checkAround = (r: number, c: number) => {
@@ -129,7 +210,7 @@ export function openCellOnBoard(
   };
 
   checkAround(row, col);
-  return { board, openedCells: checked.size };
+  return { board, openedCells: checked.size, hitMine: false };
 }
 
 export function toggleFlagOnBoard(

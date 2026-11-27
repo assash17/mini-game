@@ -11,6 +11,17 @@ export function generateAnswer(length = GUESS_LENGTH): number[] {
   return result;
 }
 
+export function isValidGuess(guess: string): boolean {
+  if (guess.length !== GUESS_LENGTH) {
+    return false;
+  }
+  const digits = guess.split('').map(Number);
+  if (digits.some((d) => !Number.isInteger(d) || d < 1 || d > 9)) {
+    return false;
+  }
+  return new Set(digits).size === GUESS_LENGTH;
+}
+
 export function evaluateGuess(
   guess: string,
   answer: number[]
